@@ -1,0 +1,14 @@
+CREATE TABLE "User" ("id" SERIAL PRIMARY KEY, "name" VARCHAR(120) NOT NULL, "email" VARCHAR(254) NOT NULL, "passwordHash" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+CREATE TABLE "Session" ("id" UUID PRIMARY KEY, "userId" INTEGER NOT NULL, "expiresAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE INDEX "Session_expiresAt_idx" ON "Session"("expiresAt");
+CREATE INDEX "Session_userId_idx" ON "Session"("userId");
+CREATE TABLE "Author" ("id" SERIAL PRIMARY KEY, "name" VARCHAR(120) NOT NULL, "biography" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE INDEX "Author_name_idx" ON "Author"("name");
+CREATE TABLE "Publisher" ("id" SERIAL PRIMARY KEY, "name" VARCHAR(120) NOT NULL, "address" VARCHAR(300), "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE INDEX "Publisher_name_idx" ON "Publisher"("name");
+CREATE TABLE "Book" ("id" SERIAL PRIMARY KEY, "title" VARCHAR(200) NOT NULL, "isbn" VARCHAR(13) NOT NULL, "publishedYear" INTEGER, "description" TEXT, "authorId" INTEGER NOT NULL, "publisherId" INTEGER NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "Book_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "Author"("id") ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT "Book_publisherId_fkey" FOREIGN KEY ("publisherId") REFERENCES "Publisher"("id") ON DELETE RESTRICT ON UPDATE CASCADE);
+CREATE UNIQUE INDEX "Book_isbn_key" ON "Book"("isbn");
+CREATE INDEX "Book_authorId_idx" ON "Book"("authorId");
+CREATE INDEX "Book_publisherId_idx" ON "Book"("publisherId");
+CREATE INDEX "Book_title_idx" ON "Book"("title");
